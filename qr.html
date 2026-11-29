@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Generator · DevFest Mumbai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <style>
+    :root {
+      --g-blue: #4285F4;
+      --bg: #F8F9FA;
+      --surface: #FFFFFF;
+      --text: #202124;
+      --muted: #5F6368;
+      --border: #DADCE0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(32, 33, 36, 0.08);
+    }
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    input:focus { outline: none; border-color: var(--g-blue); }
+    .preview {
+      display: flex;
+      justify-content: center;
+      margin: 16px 0;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--g-blue);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #3367D6; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>DevFest Mumbai QR Generator</h1>
+    <p>Paste your hosted <code>index.html</code> URL to download a ready-to-scan badge card.</p>
+
+    <label for="targetUrl">Hosted Page URL</label>
+    <input id="targetUrl" type="url" placeholder="https://yourname.github.io/devfest-mumbai-qr/" />
+
+    <label for="displayName">Your Name (on card)</label>
+    <input id="displayName" type="text" placeholder="Siddhant Chaudhari" value="Siddhant Chaudhari" />
+
+    <div class="preview">
+      <canvas id="badgeCanvas" width="720" height="900"></canvas>
+    </div>
+
+    <button class="btn" id="downloadBtn" type="button">Download QR Badge (PNG)</button>
+  </main>
+
+  <script>
+    const urlInput = document.getElementById("targetUrl");
+    const nameInput = document.getElementById("displayName");
+    const canvas = document.getElementById("badgeCanvas");
+    const ctx = canvas.getContext("2d");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    async function renderCard() {
+      const url = urlInput.value.trim() || "https://example.com";
+      const name = nameInput.value.trim() || "DevFest Attendee";
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Google 4-color top bar
+      const colors = ["#4285F4", "#EA4335", "#FBBC04", "#34A853"];
+      colors.forEach((col, i) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(i * (canvas.width / 4), 0, canvas.width / 4, 14);
+      });
+
+      // Header badge text
+      ctx.fillStyle = "#5F6368";
+      ctx.font = "600 24px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("GDG MUMBAI · DEVFEST", canvas.width / 2, 74);
+
+      ctx.fillStyle = "#202124";
+      ctx.font = "700 42px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(name, canvas.width / 2, 130);
+
+      // Generate QR to offscreen canvas
+      const qrCanvas = document.createElement("canvas");
+      await QRCode.toCanvas(qrCanvas, url, {
+        width: 480,
+        margin: 2,
+        color: { dark: "#202124", light: "#FFFFFF" }
+      });
+
+      // QR frame
+      ctx.strokeStyle = "#DADCE0";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 100, 175, 520, 520, 28);
+      ctx.stroke();
+      ctx.drawImage(qrCanvas, 120, 195, 480, 480);
+
+      // Footer instructions
+      ctx.fillStyle = "#202124";
+      ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Scan to Connect", canvas.width / 2, 765);
+
+      ctx.fillStyle = "#5F6368";
+      ctx.font = "400 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Instagram · LinkedIn · WhatsApp", canvas.width / 2, 808);
+    }
+
+    urlInput.addEventListener("input", renderCard);
+    nameInput.addEventListener("input", renderCard);
+
+    downloadBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "devfest-mumbai-qr.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    // Default to current origin if hosted alongside index.html
+    if (location.protocol.startsWith("http")) {
+      urlInput.value = location.href.replace(/qr\.html.*$/, "");
+    }
+    renderCard();
+  </script>
+</body>
+</html>
