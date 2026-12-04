@@ -408,11 +408,8 @@
       linksSection.classList.remove("hidden");
     }
 
-    async function sendWebhook(visitor) {
+    function sendWebhook(visitor) {
       if (!CONFIG.webhookUrl) return;
-      const controller = new AbortController();
-      // Don't stall visitors on spotty conference Wi-Fi
-      const timer = setTimeout(() => controller.abort(), 2500);
       const payload = JSON.stringify({
         name: visitor.name,
         phone: visitor.phone,
@@ -420,25 +417,18 @@
         timestamp: new Date().toISOString()
       });
       const isAppsScript = CONFIG.webhookUrl.includes("script.google.com");
-      try {
-        await fetch(CONFIG.webhookUrl, {
-          method: "POST",
-          mode: isAppsScript ? "no-cors" : "cors",
-          headers: isAppsScript
-            ? { "Content-Type": "text/plain;charset=utf-8" }
-            : { "Content-Type": "application/json", Accept: "application/json" },
-          body: payload,
-          signal: controller.signal,
-          keepalive: true
-        });
-      } catch {
-        // Ignore network/timeout errors so links still unlock
-      } finally {
-        clearTimeout(timer);
-      }
+      fetch(CONFIG.webhookUrl, {
+        method: "POST",
+        mode: isAppsScript ? "no-cors" : "cors",
+        headers: isAppsScript
+          ? { "Content-Type": "text/plain;charset=utf-8" }
+          : { "Content-Type": "application/json", Accept: "application/json" },
+        body: payload,
+        keepalive: true
+      }).catch(() => {});
     }
 
-    visitorForm.addEventListener("submit", async (e) => {
+    visitorForm.addEventListener("submit", (e) => {
       e.preventDefault();
       formError.textContent = "";
 
@@ -457,15 +447,9 @@
         return;
       }
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Unlocking...";
-
       const visitor = { name, phone: rawPhone };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(visitor));
-      await sendWebhook(visitor);
-
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Unlock Links";
+      sendWebhook(visitor);
       unlockLinks(visitor);
     });
 
