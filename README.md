@@ -8,7 +8,7 @@ A lightweight, zero-backend link-in-bio page themed for **Google DevFest Mumbai*
 - **Google DevFest Theme:** Clean Material-inspired card with Google's 4-color accent bar.
 - **Popular Socials:** Supports **Instagram**, **LinkedIn**, **WhatsApp** (pre-filled with the visitor's name & phone), **GitHub**, **X (Twitter)**, and **Website/Portfolio**.
 - **Google Sheets Lead Capture:** Non-blocking `POST` to a Google Apps Script Web App (`Asia/Kolkata` IST timestamps).
-- **Dynamic Profile URLs:** Works out of the box with `DEFAULT_CONFIG` or per-user query parameters (`?n=...&ig=...&li=...&wa=...&gh=...&x=...&web=...&w=...`).
+- **Shareable Personal Links:** Supports both a single default profile and custom per-user links.
 - **Badge QR Generator:** Includes `qr.html` to generate a downloadable `720×900` DevFest Mumbai PNG badge.
 
 ## Quick Setup
