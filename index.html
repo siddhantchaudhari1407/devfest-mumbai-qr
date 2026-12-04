@@ -352,7 +352,7 @@
     // =========================================================
     // EDIT THESE DETAILS BEFORE DEPLOYING
     // =========================================================
-    const CONFIG = {
+    const DEFAULT_CONFIG = {
       name: "Siddhant Chaudhari",
       tagline: "DevFest Mumbai",
       instagramHandle: "ukdichee_modak_",
@@ -362,7 +362,28 @@
       webhookUrl: "https://script.google.com/macros/s/AKfycbxIFATyB-9pvi4klQ6tH2nUuWOMdK5e2cb6lO3_jLmspvP2KZDS0cuCEKy_E3XWv2KYqQ/exec"
     };
 
-    const STORAGE_KEY = "devfest_mumbai_visitor_v1";
+    function loadConfig() {
+      const p = new URLSearchParams(location.search);
+      if (!p.has("n") && !p.has("ig") && !p.has("li") && !p.has("wa")) {
+        return DEFAULT_CONFIG;
+      }
+      const rawLi = (p.get("li") || "").trim();
+      const linkedinUrl = /^https?:\/\//i.test(rawLi)
+        ? rawLi
+        : `https://www.linkedin.com/in/${encodeURIComponent(rawLi.replace(/^\/+|\/+$/g, ""))}/`;
+      const rawWebhook = (p.get("w") || "").trim();
+      return {
+        name: (p.get("n") || "DevFest Attendee").trim(),
+        tagline: (p.get("t") || "DevFest Mumbai").trim(),
+        instagramHandle: (p.get("ig") || "").trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, ""),
+        linkedinUrl,
+        whatsappNumber: (p.get("wa") || "").replace(/\D/g, ""),
+        webhookUrl: /^https:\/\//i.test(rawWebhook) ? rawWebhook : ""
+      };
+    }
+
+    const CONFIG = loadConfig();
+    const STORAGE_KEY = `devfest_mumbai_visitor_v1_${CONFIG.whatsappNumber || "default"}`;
 
     const ownerNameEl = document.getElementById("ownerName");
     const ownerTaglineEl = document.getElementById("ownerTagline");
