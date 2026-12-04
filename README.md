@@ -1,13 +1,27 @@
 # DevFest Mumbai · Visitor-Gated Connect QR
 
-Pre-configured for **Siddhant Chaudhari** (`@ukdichee_modak_`, LinkedIn `siddhantchaudhari1407`, WhatsApp `+91 9833573852`).
+A lightweight, zero-backend link-in-bio page themed for **Google DevFest Mumbai**. Visitors who scan your QR code enter their **name** and **phone number** first to unlock your social links—and optionally log their details straight to your Google Sheet.
 
-## Save Every Visitor's Phone Number (Google Sheets — Free, 2 mins)
+## Features
 
-A static HTML page cannot store other people's phone numbers on its own. To save every visitor's name and phone number to your own Google Sheet:
+- **Visitor Gate:** Collects visitor name and phone number (`7–15` digits validated, remembered in `localStorage`).
+- **Google DevFest Theme:** Clean Material-inspired card with Google's 4-color accent bar.
+- **Popular Socials:** Supports **Instagram**, **LinkedIn**, **WhatsApp** (pre-filled with the visitor's name & phone), **GitHub**, **X (Twitter)**, and **Website/Portfolio**.
+- **Google Sheets Lead Capture:** Non-blocking `POST` to a Google Apps Script Web App (`Asia/Kolkata` IST timestamps).
+- **Dynamic Profile URLs:** Works out of the box with `DEFAULT_CONFIG` or per-user query parameters (`?n=...&ig=...&li=...&wa=...&gh=...&x=...&web=...&w=...`).
+- **Badge QR Generator:** Includes `qr.html` to generate a downloadable `720×900` DevFest Mumbai PNG badge.
 
-1. Open [sheets.new](https://sheets.new) and name row 1: `Timestamp | Name | Phone | Event`.
-2. Go to **Extensions → Apps Script**, paste this, and click **Deploy → New deployment → Web app** (Execute as: **Me**, Who has access: **Anyone**):
+## Quick Setup
+
+1. **Fork or clone** this repository.
+2. Edit `DEFAULT_CONFIG` in `index.html` with your name, socials, and optional `webhookUrl`.
+3. Enable **GitHub Pages** (`Settings → Pages → Deploy from branch: main`).
+4. Open `/qr.html` on your deployed site to download your QR badge PNG.
+
+## Saving Visitor Leads to Google Sheets (Optional)
+
+1. Open [sheets.new](https://sheets.new) and add `Timestamp | Name | Phone | Event` in Row 1.
+2. Go to **Extensions → Apps Script**, paste the snippet below, and click **Deploy → New deployment → Web app** (*Execute as: Me*, *Who has access: Anyone*):
    ```js
    function doPost(e) {
      const data = JSON.parse(e.postData.contents);
@@ -17,11 +31,4 @@ A static HTML page cannot store other people's phone numbers on its own. To save
      return ContentService.createTextOutput("ok");
    }
    ```
-3. Copy the Web App URL and paste it into `webhookUrl` in `index.html`.
-
-*(Alternatively, paste a free Formspree form endpoint into `webhookUrl`.)*
-
-## Deploy & Get QR
-
-1. Upload this folder to **Netlify Drop** (`app.netlify.com/drop`), **GitHub Pages**, or **Cloudflare Pages**.
-2. Open `qr.html`, paste your live URL, and click **Download QR Badge (PNG)**.
+3. Paste the Web App URL into `webhookUrl` in `index.html`.
